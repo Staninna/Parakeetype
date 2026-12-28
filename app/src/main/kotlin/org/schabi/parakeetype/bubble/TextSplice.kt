@@ -1,8 +1,5 @@
 package org.schabi.parakeetype.bubble
 
-/** The field text after inserting a transcript, and where the cursor goes. */
-data class Splice(val text: String, val cursor: Int)
-
 /** Punctuation that attaches to the previous word, so no space goes in front of it. */
 private const val CLOSING_PUNCTUATION = ".,;:!?)]}…'\"%"
 
@@ -14,7 +11,7 @@ private const val OPENING_PUNCTUATION = "([{\"'/@#"
  * missing or invalid selection (negative, as reported by fields without a cursor, or out of
  * range) is the end of the text.
  */
-private fun selectionRange(length: Int, selStart: Int, selEnd: Int): IntRange =
+fun selectionRange(length: Int, selStart: Int, selEnd: Int): IntRange =
     if (selStart !in 0..length || selEnd !in 0..length) {
         length..length
     } else {
@@ -22,24 +19,12 @@ private fun selectionRange(length: Int, selStart: Int, selEnd: Int): IntRange =
     }
 
 /**
- * Inserts [insert] into [current] in place of the selection [selStart]..[selEnd], adding a
- * space before or after it where it would otherwise run into the neighbouring word.
- *
- * A missing or invalid selection appends at the end. The cursor ends up right after the
- * inserted text (and its trailing space).
+ * What to insert between [before] and [after] for [transcript]: the transcript with a space in
+ * front of or behind it where it would otherwise run into the neighbouring word.
  */
-fun spliceTranscript(current: CharSequence, selStart: Int, selEnd: Int, insert: String): Splice {
-    val text = current.toString()
-    val trimmed = insert.trim()
-    if (trimmed.isEmpty()) {
-        val at = if (selStart in 0..text.length) selStart else text.length
-        return Splice(text, at)
-    }
-
-    val selection = selectionRange(text.length, selStart, selEnd)
-    val before = text.substring(0, selection.first)
-    val after = text.substring(selection.last)
-
+fun pieceFor(before: CharSequence, after: CharSequence, transcript: String): String {
+    val trimmed = transcript.trim()
+    if (trimmed.isEmpty()) return ""
     val needsLeadingSpace = before.isNotEmpty() &&
             !before.last().isWhitespace() &&
             before.last() !in OPENING_PUNCTUATION &&
@@ -47,24 +32,11 @@ fun spliceTranscript(current: CharSequence, selStart: Int, selEnd: Int, insert: 
     val needsTrailingSpace = after.isNotEmpty() &&
             !after.first().isWhitespace() &&
             after.first() !in CLOSING_PUNCTUATION
-
-    val piece = buildString {
+    return buildString {
         if (needsLeadingSpace) append(' ')
         append(trimmed)
         if (needsTrailingSpace) append(' ')
     }
-    return Splice(before + piece + after, before.length + piece.length)
-}
-
-/**
- * The text to put on the clipboard when the field only accepts a paste, which replaces the
- * selection [selStart]..[selEnd]: exactly what [spliceTranscript] would insert there, spaces
- * included. An unknown selection is taken as the end of the text, like in [spliceTranscript].
- */
-fun pasteText(current: CharSequence, selStart: Int, selEnd: Int, insert: String): String {
-    if (insert.isBlank()) return ""
-    val splice = spliceTranscript(current, selStart, selEnd, insert)
-    return splice.text.substring(selectionRange(current.length, selStart, selEnd).first, splice.cursor)
 }
 
 /**

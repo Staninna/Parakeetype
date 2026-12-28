@@ -27,19 +27,14 @@ class Keyboard(
 class FieldFinder(private val service: AccessibilityService) {
 
     /**
-     * The last editable field an event came from (focus, click, cursor). Apps whose text fields
+     * The last editable field a focus event came from. Apps whose text fields
      * are virtual views (Compose, WebView, GeckoView) do not always answer an input-focus query
      * with the field itself, so this is the fallback for finding it.
      */
     private var lastEditable: AccessibilityNodeInfo? = null
 
     fun remember(event: AccessibilityEvent) {
-        when (event.eventType) {
-            AccessibilityEvent.TYPE_VIEW_FOCUSED, AccessibilityEvent.TYPE_VIEW_CLICKED -> Unit
-            // Fires on every keystroke: only fetch the source while no field is known.
-            AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED -> if (lastEditable != null) return
-            else -> return
-        }
+        if (event.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
         val source = query("the event source") { event.source } ?: return
         if (isUsable(source)) lastEditable = source
     }
@@ -71,6 +66,13 @@ class FieldFinder(private val service: AccessibilityService) {
      */
     fun recentEditable(): AccessibilityNodeInfo? =
         lastEditable?.takeIf { isStillVisible(it) && isUsable(it) }
+
+    /**
+     * Whether typing goes to [node] now: it has the focus, in the window that has it. In another
+     * window, e.g. below a dialog with a field of its own, a field can keep its own focus.
+     */
+    fun hasInputFocus(node: AccessibilityNodeInfo): Boolean =
+        query("a field's focus") { node.refresh() && node.isFocused && node.window?.isFocused != false } == true
 
     /** Whether the input focus is on a password field or anywhere in Parakeetype itself. */
     fun focusIsPasswordOrOwn(): Boolean {
