@@ -34,6 +34,8 @@
     <string name="cd_action_go">Mine</string>
     <string name="cd_action_next">Järgmine</string>
     <string name="cd_action_enter">Sisesta</string>
+    <string name="cd_action_send">Saada</string>
+    <string name="cd_action_done">Valmis</string>
     <string name="cd_active_model">Aktiivne mudel</string>
     <string name="cd_delete_model">Kustuta mudel</string>
     <string name="cd_delete_replacement">Kustuta asendus</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Eemaldab täitesõnad (ee, õõ, hmm), ühendab kogelemise ja puhastab korduvad fraasid, mida mudel vahel hallutsineerib. Keelake, et saada mudeli täpne töötlemata väljund - kasulik, et selgitada, kas puhastamine põhjustab sõnade kadumist või muutumist.</string>
     <string name="pref_keep_loaded_title">Hoia mudel laaditud</string>
     <string name="pref_keep_loaded_subtitle">Hoiab kõnemudelit mälus, kui kasutate teist klaviatuuri, nii et dikteerimine on tagasi lülitudes kohe valmis ja mudelit ei pea uuesti laadima. Käitab püsiva märguandega esiplaanil olevat teenust ja hoiab kasutuses umbes 700 MB muutmälu.</string>
+    <string name="pref_load_on_startup_title">Laadi mudel käivitamisel</string>
+    <string name="pref_load_on_startup_subtitle">Laadib kõnemudeli taustal pärast seadme käivitamist, rakenduse värskendust ja varundamist, et dikteerimine oleks kohe valmis. Nõuab valikut „Hoia mudel laaditud“.</string>
     <string name="pref_diagnostics_title">Konveieri diagnostika</string>
     <string name="pref_diagnostics_subtitle">Kuvab klaviatuuril reaalajas märgi, millel on loendurid akna kärpimiste, joonduse taastamiste ja kõrvale jäetud tühjade sammude kohta. Kasulik konveieri probleemide diagnoosimiseks; vaikimisi peidetud.</string>
     <string name="replacements_description">Asendab teie transkriptsioonides sõnu või fraase, nt nime, mille mudel ikka valesti kirjutab. Leiab ainult terveid sõnu ega erista suur- ja väiketähti. Rakendatakse transkriptsiooni järeltöötluse osana.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Faili ei saanud lugeda.</string>
     <string name="replacements_import_empty">Failist ei leitud asendusi.</string>
     <string name="replacements_export_failed">Faili ei saanud kirjutada.</string>
+    <string name="settings_import">Impordi seaded</string>
+    <string name="settings_export">Ekspordi seaded</string>
+    <string name="settings_imported">Seaded imporditud</string>
+    <string name="settings_exported">Seaded eksporditud</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Kõnetuvastusmudelid</string>

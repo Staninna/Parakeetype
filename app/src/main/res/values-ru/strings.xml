@@ -34,6 +34,8 @@
     <string name="cd_action_go">Перейти</string>
     <string name="cd_action_next">Далее</string>
     <string name="cd_action_enter">Ввод</string>
+    <string name="cd_action_send">Отправить</string>
+    <string name="cd_action_done">Готово</string>
     <string name="cd_active_model">Активная модель</string>
     <string name="cd_delete_model">Удалить модель</string>
     <string name="cd_delete_replacement">Удалить замену</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Удаляет слова-паразиты (э, эм, хм), убирает запинки и повторяющиеся фразы, которые модель иногда выдумывает. Отключите, чтобы получать необработанный вывод модели – это помогает понять, не очистка ли пропускает или искажает слова.</string>
     <string name="pref_keep_loaded_title">Не выгружать модель</string>
     <string name="pref_keep_loaded_subtitle">Хранит речевую модель в памяти, пока вы пользуетесь другой клавиатурой, чтобы диктовка была доступна сразу после возврата, без повторной загрузки модели. Запускает службу с постоянным уведомлением и занимает около 700 МБ оперативной памяти.</string>
+    <string name="pref_load_on_startup_title">Загружать модель при запуске</string>
+    <string name="pref_load_on_startup_subtitle">Загружает речевую модель в фоне после запуска устройства, после обновления приложения и после резервного копирования, чтобы диктовка была готова сразу. Требует включённого параметра «Не выгружать модель».</string>
     <string name="pref_diagnostics_title">Диагностика конвейера</string>
     <string name="pref_diagnostics_subtitle">Показывает на клавиатуре значок со счётчиками обрезок окна, восстановлений выравнивания и отброшенных пустых шагов. Полезно для диагностики проблем конвейера; по умолчанию скрыт.</string>
     <string name="replacements_description">Заменяет слова или фразы в расшифровках, например имя, которое модель постоянно пишет неправильно. Учитываются только целые слова, регистр букв не важен. Применяется в рамках постобработки расшифровки.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Не удалось прочитать файл.</string>
     <string name="replacements_import_empty">В файле не найдено замен.</string>
     <string name="replacements_export_failed">Не удалось записать файл.</string>
+    <string name="settings_import">Импорт настроек</string>
+    <string name="settings_export">Экспорт настроек</string>
+    <string name="settings_imported">Настройки импортированы</string>
+    <string name="settings_exported">Настройки экспортированы</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Модели распознавания речи</string>

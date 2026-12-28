@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <!-- Voice note transcription only: reads WhatsApp's Voice Notes folder, which a .nomedia
          file hides from MediaStore. Granted by the user on the "All files access" screen. -->
@@ -24,6 +25,8 @@
     <application
             android:name=".crash.ParakeetypeApplication"
             android:allowBackup="true"
+            android:backupAgent=".ParakeetypeBackupAgent"
+            android:fullBackupOnly="true"
             android:dataExtractionRules="@xml/fork_data_extraction_rules"
             android:fullBackupContent="@xml/backup_rules"
             android:icon="@mipmap/ic_launcher"
@@ -31,8 +34,15 @@
             android:roundIcon="@mipmap/ic_launcher_round"
             android:supportsRtl="true"
             android:theme="@style/Theme.Parakeetype">
+        <!-- Every component runs in the ":app" process; only the backup agent uses the default
+             process. Android runs a full backup / restore in the default process and afterwards
+             kills just that process (by name), so the loaded model in ":app" survives backups
+             (e.g. Seedvault). All components must stay in the same process: the IME, the
+             recognition service and the settings share InferenceService's local binder and the
+             (single-process) DataStore. -->
         <activity
                 android:name=".settings.SettingsActivity"
+                android:process=":app"
                 android:exported="true"
                 android:theme="@style/Theme.Parakeetype">
             <intent-filter>
@@ -50,6 +60,7 @@
 
         <service
                 android:name=".ime.ParakeetypeInputMethodService"
+                android:process=":app"
                 android:label="@string/service_name"
                 android:permission="android.permission.BIND_INPUT_METHOD"
                 android:exported="true">
@@ -66,6 +77,7 @@
              (the default). -->
         <service
                 android:name=".inference.InferenceService"
+                android:process=":app"
                 android:foregroundServiceType="microphone|specialUse"
                 android:exported="false">
             <!-- Android 14+ foreground service type justification -->
@@ -82,6 +94,7 @@
              platform's RecognitionService checks that callers hold RECORD_AUDIO. -->
         <service
                 android:name=".recognition.ParakeetypeRecognitionService"
+                android:process=":app"
                 android:label="@string/service_name"
                 android:exported="true"
                 tools:ignore="ExportedService">
@@ -97,6 +110,7 @@
         <!-- RecognizerIntent.ACTION_RECOGNIZE_SPEECH: voice input started by other apps. -->
         <activity
                 android:name=".recognition.VoiceInputActivity"
+                android:process=":app"
                 android:label="@string/voice_input_label"
                 android:exported="true"
                 android:excludeFromRecents="true"
@@ -109,10 +123,23 @@
             </intent-filter>
         </activity>
 
+        <!-- "Load model on startup": starts the keep-loaded InferenceService after boot, an app
+             update, or a backup / restore (alarm set by ParakeetypeBackupAgent). -->
+        <receiver
+                android:name=".inference.ModelAutostartReceiver"
+                android:process=":app"
+                android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+
         <!-- Optional floating dictation bubble shown over other keyboards. Draws its overlay
              as an accessibility overlay and inserts text via accessibility actions; no network. -->
         <service
                 android:name=".bubble.BubbleAccessibilityService"
+                android:process=":app"
                 android:label="@string/bubble_service_label"
                 android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
                 android:exported="true">
@@ -128,6 +155,7 @@
              and posts the transcribed text. Switched on by granting notification access. -->
         <service
                 android:name=".notes.VoiceNoteListenerService"
+                android:process=":app"
                 android:label="@string/voice_note_listener_label"
                 android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
                 android:exported="true">
@@ -135,10 +163,12 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
+
         <!-- Tests voice note transcription on a recording or a saved WhatsApp voice note, and
              transcribes audio shared to Parakeetype (e.g. a voice note from WhatsApp). -->
         <activity
                 android:name=".notes.VoiceNotesActivity"
+                android:process=":app"
                 android:label="@string/voice_notes_share_label"
                 android:exported="true">
             <intent-filter>
@@ -151,6 +181,7 @@
         <!-- Serves the crash report to the share sheet (CrashReporter.shareIntent). -->
         <provider
                 android:name="androidx.core.content.FileProvider"
+                android:process=":app"
                 android:authorities="${applicationId}.crashlog"
                 android:exported="false"
                 android:grantUriPermissions="true">
@@ -158,6 +189,14 @@
                     android:name="android.support.FILE_PROVIDER_PATHS"
                     android:resource="@xml/crash_log_paths"/>
         </provider>
+
+        <!-- androidx.startup (EmojiCompat, ProcessLifecycleOwner, profile installer) only
+             initialises in the process of its provider: move it to ":app" with everything else. -->
+        <provider
+                android:name="androidx.startup.InitializationProvider"
+                android:authorities="${applicationId}.androidx-startup"
+                android:process=":app"
+                tools:node="merge"/>
 
     </application>
 

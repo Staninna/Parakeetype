@@ -34,6 +34,8 @@
     <string name="cd_action_go">Prejsť</string>
     <string name="cd_action_next">Ďalej</string>
     <string name="cd_action_enter">Enter</string>
+    <string name="cd_action_send">Odoslať</string>
+    <string name="cd_action_done">Hotovo</string>
     <string name="cd_active_model">Aktívny model</string>
     <string name="cd_delete_model">Odstrániť model</string>
     <string name="cd_delete_replacement">Odstrániť nahradenie</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Odstraňuje výplňové slová (ehm, hm, no), zlučuje zajakávanie a čistí opakované frázy, ktoré si model niekedy vymýšľa. Vypnite, ak chcete dostávať presný nespracovaný výstup modelu – užitočné na zistenie, či čistenie nespôsobuje vynechané alebo zmenené slová.</string>
     <string name="pref_keep_loaded_title">Ponechať model načítaný</string>
     <string name="pref_keep_loaded_subtitle">Ponechá model reči v pamäti, kým používate inú klávesnicu, takže diktovanie je po prepnutí späť okamžite pripravené a model sa nemusí znova načítavať. Beží ako služba v popredí s trvalým upozornením a zaberá približne 700 MB pamäte RAM.</string>
+    <string name="pref_load_on_startup_title">Načítať model pri spustení</string>
+    <string name="pref_load_on_startup_subtitle">Načíta rečový model na pozadí po spustení zariadenia, po aktualizácii aplikácie a po zálohovaní, aby bolo diktovanie hneď pripravené. Vyžaduje „Ponechať model načítaný“.</string>
     <string name="pref_diagnostics_title">Diagnostika spracovania</string>
     <string name="pref_diagnostics_subtitle">Zobrazuje na klávesnici živý odznak s počítadlami skrátení okna, obnovení zarovnania a zahodených prázdnych krokov. Užitočné na diagnostiku problémov so spracovaním; predvolene skryté.</string>
     <string name="replacements_description">Nahrádza slová alebo frázy v prepisoch, napr. meno, ktoré model stále píše nesprávne. Hľadá len celé slová a nerozlišuje veľké a malé písmená. Prebieha v rámci následného spracovania prepisu.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Súbor sa nepodarilo prečítať.</string>
     <string name="replacements_import_empty">V súbore sa nenašli žiadne nahradenia.</string>
     <string name="replacements_export_failed">Súbor sa nepodarilo zapísať.</string>
+    <string name="settings_import">Importovať nastavenia</string>
+    <string name="settings_export">Exportovať nastavenia</string>
+    <string name="settings_imported">Nastavenia importované</string>
+    <string name="settings_exported">Nastavenia exportované</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Modely rozpoznávania reči</string>

@@ -31,6 +31,7 @@ It uses [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), Moond
 - **Floating dictation bubble** - optional accessibility service that shows a draggable microphone bubble while you type with another keyboard (like Wispr Flow's bubble). Tap to dictate, tap again to stop; each finished sentence is inserted at the cursor of the focused field (falls back to the clipboard where a field refuses direct insertion). Hidden on password fields. Off until enabled under *Accessibility*.
 - **One-handed layout** - in landscape the keyboard controls are docked to the right (or left, for left-handed use); in portrait they can optionally be docked left or right too (useful on tablets); an opt-in left-handed mode mirrors the buttons (Enter on the left, drag right to lock)
 - **Keep model loaded** - keeps the ~630 MB model in RAM via a foreground service while you use another keyboard, so switching back to Parakeetype needs no reload. On by default; can be turned off in the settings.
+- **Load model on startup** - with *Keep model loaded*, loads the model in the background after a reboot, an app update or a backup, so it is ready before you open the keyboard. On by default; can be turned off in the settings.
 - **Optional microphone calibration** - a settings screen that records a short reference clip on each available microphone, ranks them by capture fidelity, and selects the best one for dictation. Opt-in; off by default.
 - **Localized UI** - the app is translated into the 25 languages Parakeet-TDT v3 transcribes (Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Ukrainian); on Android 13+ the language can be chosen per app in the system settings
 - **No Google Play Services, no telemetry, no analytics**
@@ -149,9 +150,9 @@ interface SpeechEngine {
 }
 ```
 
-To add, for example, a Whisper or Moonshine backend:
+To add, for example, a Moonshine backend:
 
-1. Create a new class implementing `SpeechEngine` (e.g. `WhisperEngine`).
+1. Create a new class implementing `SpeechEngine` (e.g. `MoonshineEngine`).
 2. Add a `ModelId` enum value and a `ModelInfo` entry in `ModelRegistry` - this covers display name, the single-file archive URL, the file list with SHA-256 hashes, and size estimate. Build and publish the archive (see `devtools/package-model.sh`).
 3. Add a branch in `SpeechEngineFactory` to instantiate the new engine for that `ModelId`.
 
@@ -184,6 +185,7 @@ A debug build for sideloading:
 |---|---|
 | `RECORD_AUDIO` | Capturing microphone input for speech recognition |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MICROPHONE` | Keeping the inference engine alive while the keyboard is in use |
+| `RECEIVE_BOOT_COMPLETED` | *Load model on startup* setting (on by default): loads the model after a reboot |
 | `FOREGROUND_SERVICE_SPECIAL_USE` | *Keep model loaded* setting (on by default): keeps the model in RAM while another keyboard is active |
 | Accessibility service (`BIND_ACCESSIBILITY_SERVICE`, opt-in) | *Dictation bubble*: finding the focused text field, seeing whether a keyboard is open, drawing the bubble and inserting the transcript. Window content is not stored or transmitted |
 | `POST_NOTIFICATIONS` | Showing the required foreground service notification, and voice note transcriptions |
@@ -212,6 +214,8 @@ Bug reports and pull requests are welcome. Please open an issue first for signif
 - Follow the existing Kotlin code style (`kotlin.code.style=official`)
 - Keep the `SpeechEngine` interface stable - new engines should be additive
 - Unit tests for business logic live in `app/src/test/`. The real-audio tests need the model, which is not in the repository: run `devtools/fetch-test-model.sh` to download it. Their speech WAV fixtures are internal development data and not published; without the model or the fixtures those tests are skipped
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules on AI-assisted contributions.
 
 ---
 

@@ -34,6 +34,8 @@
     <string name="cd_action_go">Pojdi</string>
     <string name="cd_action_next">Naprej</string>
     <string name="cd_action_enter">Vnos</string>
+    <string name="cd_action_send">Pošlji</string>
+    <string name="cd_action_done">Končano</string>
     <string name="cd_active_model">Aktivni model</string>
     <string name="cd_delete_model">Izbriši model</string>
     <string name="cd_delete_replacement">Izbriši zamenjavo</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Odstrani mašila (eee, hm, mhm), združi jecljanje in počisti ponovljene besedne zveze, ki si jih model včasih izmisli. Onemogočite, če želite prejeti natančen neobdelan izhod modela – uporabno za ugotavljanje, ali čiščenje povzroča izpuščene ali spremenjene besede.</string>
     <string name="pref_keep_loaded_title">Ohrani model naložen</string>
     <string name="pref_keep_loaded_subtitle">Ohrani govorni model v pomnilniku, medtem ko uporabljate drugo tipkovnico, tako da je narekovanje takoj pripravljeno, ko preklopite nazaj, in modela ni treba znova nalagati. Deluje kot storitev v ospredju s stalnim obvestilom in zaseda približno 700 MB pomnilnika RAM.</string>
+    <string name="pref_load_on_startup_title">Naloži model ob zagonu</string>
+    <string name="pref_load_on_startup_subtitle">Naloži govorni model v ozadju po zagonu naprave, po posodobitvi aplikacije in po varnostnem kopiranju, da je narekovanje takoj pripravljeno. Zahteva »Ohrani model naložen«.</string>
     <string name="pref_diagnostics_title">Diagnostika obdelave</string>
     <string name="pref_diagnostics_subtitle">Na tipkovnici prikaže značko v živo s števci obrezovanj okna, obnovitev poravnave in zavrženih praznih korakov. Uporabno za diagnosticiranje težav z obdelavo; privzeto skrito.</string>
     <string name="replacements_description">Zamenja besede ali besedne zveze v vaših prepisih, npr. ime, ki ga model vedno napačno zapiše. Ujema se samo s celimi besedami in ne razlikuje med velikimi in malimi črkami. Uporabi se v okviru naknadne obdelave prepisa.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Datoteke ni bilo mogoče prebrati.</string>
     <string name="replacements_import_empty">V datoteki ni zamenjav.</string>
     <string name="replacements_export_failed">Datoteke ni bilo mogoče zapisati.</string>
+    <string name="settings_import">Uvozi nastavitve</string>
+    <string name="settings_export">Izvozi nastavitve</string>
+    <string name="settings_imported">Nastavitve uvožene</string>
+    <string name="settings_exported">Nastavitve izvožene</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Modeli za prepoznavanje govora</string>

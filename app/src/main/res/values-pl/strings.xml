@@ -34,6 +34,8 @@
     <string name="cd_action_go">Przejdź</string>
     <string name="cd_action_next">Dalej</string>
     <string name="cd_action_enter">Enter</string>
+    <string name="cd_action_send">Wyślij</string>
+    <string name="cd_action_done">Gotowe</string>
     <string name="cd_active_model">Aktywny model</string>
     <string name="cd_delete_model">Usuń model</string>
     <string name="cd_delete_replacement">Usuń zamianę</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Usuwa słowa wypełniające (yyy, eee, hmm), scala zająknięcia i usuwa powtórzone frazy, które model czasem halucynuje. Wyłącz, aby otrzymywać dokładny, surowy wynik modelu – przydatne do sprawdzenia, czy to czyszczenie odpowiada za pominięte lub zmienione słowa.</string>
     <string name="pref_keep_loaded_title">Utrzymuj model w pamięci</string>
     <string name="pref_keep_loaded_subtitle">Utrzymuje model mowy w pamięci, gdy używasz innej klawiatury, dzięki czemu dyktowanie jest od razu gotowe po powrocie, bez ponownego wczytywania modelu. Działa jako usługa na pierwszym planie ze stałym powiadomieniem i zajmuje około 700 MB pamięci RAM.</string>
+    <string name="pref_load_on_startup_title">Wczytaj model przy starcie</string>
+    <string name="pref_load_on_startup_subtitle">Wczytuje model mowy w tle po uruchomieniu urządzenia, po aktualizacji aplikacji i po kopii zapasowej, aby dyktowanie było od razu gotowe. Wymaga opcji „Utrzymuj model w pamięci”.</string>
     <string name="pref_diagnostics_title">Diagnostyka potoku</string>
     <string name="pref_diagnostics_subtitle">Wyświetla na klawiaturze plakietkę na żywo z licznikami przycięć okna, odzyskań wyrównania i odrzuconych pustych kroków. Przydatne do diagnozowania problemów z potokiem; domyślnie ukryte.</string>
     <string name="replacements_description">Zamienia słowa lub frazy w transkrypcjach, np. imię, które model ciągle zapisuje błędnie. Dopasowuje tylko całe słowa i nie rozróżnia wielkości liter. Stosowane w ramach końcowego przetwarzania transkrypcji.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Nie można odczytać pliku.</string>
     <string name="replacements_import_empty">W pliku nie znaleziono zamian.</string>
     <string name="replacements_export_failed">Nie można zapisać pliku.</string>
+    <string name="settings_import">Importuj ustawienia</string>
+    <string name="settings_export">Eksportuj ustawienia</string>
+    <string name="settings_imported">Zaimportowano ustawienia</string>
+    <string name="settings_exported">Wyeksportowano ustawienia</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Modele rozpoznawania mowy</string>

@@ -7,8 +7,10 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Sync
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -161,7 +163,7 @@ private fun InstallActions(
     onNoBrowser: () -> Unit,
 ) {
     val context = LocalContext.current
-    val pickArchive = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val pickArchive = rememberLauncherForActivityResult(OpenDocumentInDownloads()) { uri ->
         if (uri != null) onImport(uri)
     }
 
@@ -200,6 +202,18 @@ private fun InstallActions(
             Text(stringResource(R.string.action_import_model_file))
         }
     }
+}
+
+/**
+ * [ActivityResultContracts.OpenDocument] that starts in the Downloads folder, where the
+ * browser saved the archive. The system picker ignores the hint if it cannot resolve it.
+ */
+private class OpenDocumentInDownloads : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: Context, input: Array<String>): Intent =
+        super.createIntent(context, input).putExtra(
+            DocumentsContract.EXTRA_INITIAL_URI,
+            DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"),
+        )
 }
 
 @Composable
@@ -322,10 +336,10 @@ private val previewModelSmall = ModelInfo(
 )
 
 private val previewModelLarge = ModelInfo(
-    id = ModelId.WHISPER_SMALL,
-    displayName = "Whisper Large-v3 Turbo (INT8)",
-    description = "OpenAI Whisper Large-v3 with a turbo decoder. Multilingual, INT8 (~1.1 GB).",
-    approximateSizeMb = 1_037,
+    id = ModelId.PARAKEET_LITHUANIAN,
+    displayName = "Parakeet Lithuanian",
+    description = "Parakeet TDT v3 fine-tuned for Lithuanian.",
+    approximateSizeMb = 910,
     archiveUrl = "https://example.com/model.zip",
     files = listOf(ModelFile("encoder.onnx"), ModelFile("decoder.onnx")),
 )
@@ -337,7 +351,7 @@ private fun ModelListContentPreview() {
         ModelListContent(
             modelStates = mapOf(
                 ModelId.PARAKEET_ULTRA to ModelState.Ready,
-                ModelId.WHISPER_SMALL to ModelState.NotDownloaded,
+                ModelId.PARAKEET_LITHUANIAN to ModelState.NotDownloaded,
             ),
             selectedModel = ModelId.PARAKEET_ULTRA,
             onImport = { _, _ -> }, onNoBrowser = {}, onCancel = {}, onDelete = {}, onSelect = {},

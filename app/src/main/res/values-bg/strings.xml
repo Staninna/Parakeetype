@@ -34,6 +34,8 @@
     <string name="cd_action_go">Отиване</string>
     <string name="cd_action_next">Напред</string>
     <string name="cd_action_enter">Въвеждане</string>
+    <string name="cd_action_send">Изпращане</string>
+    <string name="cd_action_done">Готово</string>
     <string name="cd_active_model">Активен модел</string>
     <string name="cd_delete_model">Изтриване на модела</string>
     <string name="cd_delete_replacement">Изтриване на замяната</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Премахва думите паразити (ъъ, ъм, хм), обединява заекванията и изчиства повтарящи се фрази, които моделът понякога си измисля. Деактивирайте, за да получавате необработения изход на модела – полезно, за да проверите дали изчистването пропуска или променя думи.</string>
     <string name="pref_keep_loaded_title">Моделът да остава зареден</string>
     <string name="pref_keep_loaded_subtitle">Държи модела за говор в паметта, докато използвате друга клавиатура, така че диктуването да е готово веднага щом превключите обратно, без повторно зареждане на модела. Работи като услуга на преден план с постоянно известие и заема около 700 МБ оперативна памет.</string>
+    <string name="pref_load_on_startup_title">Зареждане на модела при стартиране</string>
+    <string name="pref_load_on_startup_subtitle">Зарежда говорния модел във фонов режим след стартиране на устройството, след актуализация на приложението и след резервно копие, така че диктовката да е готова веднага. Изисква „Моделът да остава зареден“.</string>
     <string name="pref_diagnostics_title">Диагностика на конвейера</string>
     <string name="pref_diagnostics_subtitle">Показва на клавиатурата значка в реално време с броячи за изрязвания на прозореца, възстановявания на подравняването и отхвърлени празни стъпки. Полезно за диагностициране на проблеми в конвейера; по подразбиране е скрита.</string>
     <string name="replacements_description">Заменя думи или фрази в транскрипциите, например име, което моделът постоянно греши. Съвпадат само цели думи, без значение от главни и малки букви. Прилага се като част от последващата обработка на транскрипцията.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Файлът не може да бъде прочетен.</string>
     <string name="replacements_import_empty">Във файла няма замени.</string>
     <string name="replacements_export_failed">Файлът не може да бъде записан.</string>
+    <string name="settings_import">Импортиране на настройки</string>
+    <string name="settings_export">Експортиране на настройки</string>
+    <string name="settings_imported">Настройките са импортирани</string>
+    <string name="settings_exported">Настройките са експортирани</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Модели за разпознаване на говор</string>

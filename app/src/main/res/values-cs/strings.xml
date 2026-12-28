@@ -34,6 +34,8 @@
     <string name="cd_action_go">Přejít</string>
     <string name="cd_action_next">Další</string>
     <string name="cd_action_enter">Enter</string>
+    <string name="cd_action_send">Odeslat</string>
+    <string name="cd_action_done">Hotovo</string>
     <string name="cd_active_model">Aktivní model</string>
     <string name="cd_delete_model">Smazat model</string>
     <string name="cd_delete_replacement">Smazat nahrazení</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Odstraňuje výplňová slova (ehm, hm, no), slučuje zadrhávání a čistí opakované fráze, které si model někdy vymýšlí. Vypněte, chcete-li dostávat přesný nezpracovaný výstup modelu – užitečné pro zjištění, zda čištění nezpůsobuje vynechaná nebo změněná slova.</string>
     <string name="pref_keep_loaded_title">Ponechat model načtený</string>
     <string name="pref_keep_loaded_subtitle">Ponechá model řeči v paměti, zatímco používáte jinou klávesnici, takže diktování je po přepnutí zpět ihned připraveno a model se nemusí znovu načítat. Běží jako služba v popředí s trvalým oznámením a zabírá asi 700 MB paměti RAM.</string>
+    <string name="pref_load_on_startup_title">Načíst model při spuštění</string>
+    <string name="pref_load_on_startup_subtitle">Načte řečový model na pozadí po spuštění zařízení, po aktualizaci aplikace a po zálohování, aby bylo diktování ihned připraveno. Vyžaduje „Ponechat model načtený“.</string>
     <string name="pref_diagnostics_title">Diagnostika zpracování</string>
     <string name="pref_diagnostics_subtitle">Zobrazuje na klávesnici živý odznak s počítadly zkrácení okna, obnovení zarovnání a zahozených prázdných kroků. Užitečné pro diagnostiku problémů se zpracováním; ve výchozím stavu skryto.</string>
     <string name="replacements_description">Nahrazuje slova nebo fráze v přepisech, např. jméno, které model stále píše špatně. Hledá jen celá slova a nerozlišuje velká a malá písmena. Probíhá v rámci následného zpracování přepisu.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Soubor nelze přečíst.</string>
     <string name="replacements_import_empty">V souboru nebyla nalezena žádná nahrazení.</string>
     <string name="replacements_export_failed">Soubor nelze zapsat.</string>
+    <string name="settings_import">Importovat nastavení</string>
+    <string name="settings_export">Exportovat nastavení</string>
+    <string name="settings_imported">Nastavení importováno</string>
+    <string name="settings_exported">Nastavení exportováno</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Modely rozpoznávání řeči</string>

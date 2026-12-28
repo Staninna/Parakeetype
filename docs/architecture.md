@@ -48,7 +48,7 @@ on-device via ONNX Runtime; no audio ever leaves the device, and the app has no 
 **Core design principles:**
 
 - SpeechEngine is the *only* seam for adding a new ASR model. Nothing in the IME or service layer changes.
-- InferenceService keeps the engine alive across keyboard hide/show cycles. With the *Keep model loaded* setting (`keep_model_loaded`, on by default) it also starts itself as a `microphone|specialUse` foreground service, which survives the unbind and keeps the model warm across keyboard switches; when the user opts out it is bound-only (destroyed — model unloaded — when the user switches to another IME and the IME unbinds). The microphone type (keepLoadedServiceTypes; specialUse only without RECORD_AUDIO) gives the process the microphone capability the Android 17 recognition-service binding no longer passes on. Engine loads go through loadEngine, which closes an engine the destroyed service no longer wants instead of leaking ~660 MB.
+- InferenceService keeps the engine alive across keyboard hide/show cycles. With the *Keep model loaded* setting (`keep_model_loaded`, on by default) it also starts itself as a `microphone|specialUse` foreground service, which survives the unbind and keeps the model warm across keyboard switches; when the user opts out it is bound-only (destroyed — model unloaded — when the user switches to another IME and the IME unbinds). The microphone type (keepLoadedServiceTypes; specialUse only without RECORD_AUDIO) gives the process the microphone capability the Android 17 recognition-service binding no longer passes on. With *Load model on startup* (`load_model_on_startup`, on by default, only effective with keep-loaded) ModelAutostartReceiver starts it on BOOT_COMPLETED / MY_PACKAGE_REPLACED and on an alarm that ParakeetypeBackupAgent (fullBackupOnly, default rule-based full backup) schedules ~60 s after a restore, for which it kills the `:app` process so the restored settings apply (the alarm start only succeeds when Android allows background FGS starts, e.g. battery optimisation off). Background starts (and the service's own start from onCreate) mark the foreground state as needing a microphone refresh; the IME's onWindowShown calls InferenceBinder.ensureMicrophoneForeground, which restarts the foreground state with the microphone type while the keyboard is visible. All components run in the `:app` process; only the backup agent runs in the default process, the only one Android kills after a full backup — so backups (e.g. Seedvault) no longer unload the model. Engine loads go through loadEngine, which closes an engine the destroyed service no longer wants instead of leaking ~660 MB.
 - Constructor injection only throughout; no field injection.
 - No external SDKs that phone home (no analytics, no crash-reporting services). Crashes are logged locally only and shared by the user on request (`crash` package).
 
@@ -61,14 +61,14 @@ Single Gradle module (app). All Kotlin source lives under app/src/main/kotlin/ (
 | Package | Key files | Responsibility |
 |---|---|---|
 | audio | AudioCaptureManager, MicCalibrationManager, SileroVadFilter, RMSVadFilter, VadFilter, SpeechEndpointer, AudioChunk, ClientAudioReader, PcmConverter, PermissionHelper | Mic capture, client-supplied audio (EXTRA_AUDIO_SOURCE), PCM chunking, Voice Activity Detection, end-of-speech detection, optional mic calibration |
-| inference | SpeechEngine, ParakeetEngine, ChunkStreamingEngine, WhisperEngine, VoxtralEngine, SpeechEngineFactory, InferenceRepository, InferenceService, TranscriptResult, EngineState, PipelineDiagnostics, NumberNormaliser, TextReplacements, GrammarCorrector | ASR pipeline, sliding window, post-processing, foreground service |
+| inference | SpeechEngine, ParakeetEngine, ChunkStreamingEngine, VoxtralEngine, SpeechEngineFactory, InferenceRepository, InferenceService, TranscriptResult, EngineState, PipelineDiagnostics, NumberNormaliser, TextReplacements, GrammarCorrector | ASR pipeline, sliding window, post-processing, foreground service |
 | ime | ParakeetypeInputMethodService, TextInjector, TranscriptAligner, EnterAction | Keyboard service, composing text management, alignment |
 | recognition | ParakeetypeRecognitionService, VoiceInputActivity, RecognitionSession, InferenceConnection, TranscriptAccumulator | Speech recognizer for other apps: android.speech RecognitionService and RecognizerIntent.ACTION_RECOGNIZE_SPEECH |
 | settings/model | ModelId, ModelRegistry, ModelImporter, ModelStorageManager, ModelState, ModelViewModel | Model enumeration, single-archive import, SHA-256 verification, on-disk paths |
 | settings/preferences | AppPreferences, PreferencesViewModel | DataStore-backed user preferences |
 | settings/screens | HomeScreen, ModelScreen, PreferencesScreen, ReplacementsScreen, MicCalibrationScreen | Settings Compose UI |
 | ui/keyboard | KeyboardViewModel, KeyboardUiState, KeyboardScreen, ImeComposeView | IME Compose hosting, UI state |
-| ui/keyboard/components | TalkButton, StatusIndicator, KeyboardActionButton, LanguageSelector | Keyboard UI sub-components |
+| ui/keyboard/components | TalkButton, StatusIndicator, KeyboardActionButton | Keyboard UI sub-components |
 | ui/theme | ParakeetypeKeyboardTheme | Compose theming |
 | crash | ParakeetypeApplication, CrashReporter, CrashReportDialog, CrashReportFormatter, LogcatReader | Local crash log: JVM uncaught-exception handler + ApplicationExitInfo (native crashes, ANRs), notification, Share dialog |
 
@@ -182,7 +182,6 @@ Single Gradle module (app). All Kotlin source lives under app/src/main/kotlin/ (
 |---|---|---|
 | PARAKEET_ULTRA | parakeet-ultra | Active (default) |
 | VOXTRAL_MINI | voxtral-mini-4b | Disabled (resource limits) |
-| WHISPER_SMALL | whisper-small-int8 | Disabled (resource limits) |
 
 > Warning: storageDirName must never change after release - it is the on-disk key for existing installations.
 
@@ -192,7 +191,9 @@ Single Gradle module (app). All Kotlin source lives under app/src/main/kotlin/ (
 
 **ModelImporter** installs a model from the ZIP archive the user picked via the system file picker (SAF OpenDocument, no storage permission), verifies SHA-256 of every file and emits ModelState.Importing(progress). Parakeetype itself never downloads anything.
 
-**AppPreferences** (DataStore, store name parakeetype_prefs): trigger_mode (String, default HOLD), instant_mode (Boolean, default false — listen on switching to the keyboard, switch back after the end of speech), delete_button_mode (String, DELETE_ALL | DELETE_LAST_SENTENCE, default DELETE_ALL), vad_sensitivity (Float, default 0.0), selected_model_id (String), whisper_language (String, default "auto"), postprocessing_enabled (Boolean, default true), show_pipeline_diagnostics (Boolean, default false), forced_language (String?, default null), format_numbers_as_digits (Boolean, default true), keep_model_loaded (Boolean, default true — runs InferenceService as a started foreground service so the model survives keyboard switches), keyboard_position_portrait (String, CENTER | LEFT | RIGHT, default CENTER), keyboard_position_landscape (String, LEFT | RIGHT, default RIGHT), left_handed_mode (Boolean, default false — mirrors the keyboard button row: Enter on the left, drag right to lock), raw_mic_capture (Boolean, default false — true captures from AudioSource.UNPROCESSED to bypass AEC, needed for the speakerphone use case), preferredMicId (Int, default 0), text_replacements (String, default absent — the user's word / phrase replacement table, one `from<TAB>to` rule per line, see TextReplacements).
+**AppPreferences** (DataStore, store name parakeetype_prefs): trigger_mode (String, default HOLD), instant_mode (Boolean, default false — listen on switching to the keyboard, switch back after the end of speech), delete_button_mode (String, DELETE_ALL | DELETE_LAST_SENTENCE, default DELETE_ALL), vad_sensitivity (Float, default 0.0), selected_model_id (String), postprocessing_enabled (Boolean, default true), show_pipeline_diagnostics (Boolean, default false), forced_language (String?, default null), format_numbers_as_digits (Boolean, default true), keep_model_loaded (Boolean, default true — runs InferenceService as a started foreground service so the model survives keyboard switches), load_model_on_startup (Boolean, default true — with keep_model_loaded, start that service after boot, app updates and restores), keyboard_position_portrait (String, CENTER | LEFT | RIGHT, default CENTER), keyboard_position_landscape (String, LEFT | RIGHT, default RIGHT), left_handed_mode (Boolean, default false — mirrors the keyboard button row: Enter on the left, drag right to lock), raw_mic_capture (Boolean, default false — true captures from AudioSource.UNPROCESSED to bypass AEC, needed for the speakerphone use case), preferredMicId (Int, default 0), text_replacements (String, default absent — the user's word / phrase replacement table, one `from<TAB>to` rule per line, see TextReplacements).
+
+The home screen's overflow menu exports all settings except preferred_mic_id to a JSON file (`{"parakeetype_settings": 1, "settings": {...}}`) and imports one through the system file picker; an import replaces every exported setting, so settings the file lacks return to their defaults.
 
 ---
 
@@ -351,12 +352,11 @@ If all three layers fail, the entire partial is returned as new content (alignme
         joiner.int8.onnx
         vocab.txt
       voxtral-mini-4b/    (placeholder - disabled)
-      whisper-small-int8/ (placeholder - disabled)
 
 
 ### Install flow (no network access)
 
-1. The model screen's *Download in browser* button opens ModelInfo.archiveUrl (the pinned release page MODEL_ARCHIVE_RELEASE, https://github.com/theScrabi/Parakeetype/releases/tag/v0.4, which hosts the archive built by devtools/package-model.sh from the Hugging Face files) with ACTION_VIEW; the browser downloads the single ZIP.
+1. The model screen's *Download in browser* button opens ModelInfo.archiveUrl (for Parakeet Ultra the release asset itself, https://github.com/theScrabi/Parakeetype/releases/download/v0.6.0/parakeetype_models.zip, built by devtools/package-model.sh from the Hugging Face files; the import picker opens in the Downloads folder) with ACTION_VIEW; the browser downloads the single ZIP.
 2. *Import model file* opens the SAF picker; the user selects the archive.
 3. ModelImporter streams the ZIP once: entries whose file name (directories ignored) matches a ModelFile are written to models/.import-<storageDirName>/ while their SHA-256 is computed.
 4. Any checksum mismatch, missing file, or non-ZIP input aborts and deletes the staging directory; the previous state is untouched.
@@ -383,13 +383,9 @@ Parakeet Ultra (Moondream's further-trained NVIDIA Parakeet-TDT 0.6B v3, sherpa-
 - Decoding: greedy TDT (Token-and-Duration Transducer). LSTM state is carried across strides.
 - Logit tensor: first 1025 entries = token probabilities (vocab 1024 + blank); remainder = duration predictions. Only the greedy argmax is currently consumed.
 
-### WhisperEngine (disabled - resource limits)
-
-Targets whisper-large-v3-turbo INT8. Files: encoder_model_int8.onnx, decoder_model_merged_int8.onnx, tokenizer.json. 128 mel bins, 30 s window, 3000 frames. Merged decoder with use_cache_branch flag (autoregressive decoding with KV-cache).
-
 ### VoxtralEngine (disabled - resource limits)
 
-Voxtral-Mini-4B-Realtime ONNX (~4 GB RAM requirement). Same Whisper-compatible log-mel preprocessing. Mistral decoder architecture with KV-cache.
+Voxtral-Mini-4B-Realtime ONNX (~4 GB RAM requirement). Whisper-compatible log-mel preprocessing. Mistral decoder architecture with KV-cache.
 
 ---
 
@@ -538,6 +534,7 @@ The model (incl. the Silero VAD) is not in the repository; devtools/fetch-test-m
 | inference/ParakeetLanguageTest | Language forcing threads into cleanTranscript (EN vs DE filler/disfluency handling) |
 | inference/NumberNormaliserTest | Number-word to digit normalisation |
 | inference/TextReplacementsTest | User word / phrase replacements: whole-word matching, ordering, encoding, CSV import / export, merging |
+| settings/preferences/SettingsExportTest | Settings export / import round trip: restored values, defaults for missing ones, microphone id kept, non-export files rejected |
 | inference/GrammarCorrectorTest | GrammarCorrector implementations and repository integration |
 | inference/TranscriptResultTest | TranscriptResult sealed class |
 | inference/WavReaderTest | WAV parsing, resampling, channel downmix |

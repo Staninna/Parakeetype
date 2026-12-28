@@ -34,6 +34,8 @@
     <string name="cd_action_go">Μετάβαση</string>
     <string name="cd_action_next">Επόμενο</string>
     <string name="cd_action_enter">Εισαγωγή</string>
+    <string name="cd_action_send">Αποστολή</string>
+    <string name="cd_action_done">Τέλος</string>
     <string name="cd_active_model">Ενεργό μοντέλο</string>
     <string name="cd_delete_model">Διαγραφή μοντέλου</string>
     <string name="cd_delete_replacement">Διαγραφή αντικατάστασης</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Αφαιρεί λέξεις γεμίσματος (εεε, εμ, χμ), συμπτύσσει τους δισταγμούς και καθαρίζει επαναλαμβανόμενες φράσεις που μερικές φορές επινοεί το μοντέλο. Απενεργοποιήστε το για να λαμβάνετε την ακατέργαστη έξοδο του μοντέλου – χρήσιμο για να διαπιστώσετε αν ο καθαρισμός ευθύνεται για λέξεις που λείπουν ή έχουν αλλοιωθεί.</string>
     <string name="pref_keep_loaded_title">Διατήρηση φορτωμένου μοντέλου</string>
     <string name="pref_keep_loaded_subtitle">Διατηρεί το μοντέλο ομιλίας στη μνήμη ενώ χρησιμοποιείτε άλλο πληκτρολόγιο, ώστε η υπαγόρευση να είναι αμέσως διαθέσιμη όταν επιστρέψετε, χωρίς επαναφόρτωση του μοντέλου. Εκτελεί υπηρεσία προσκηνίου με μόνιμη ειδοποίηση και δεσμεύει περίπου 700 MB μνήμης RAM.</string>
+    <string name="pref_load_on_startup_title">Φόρτωση μοντέλου κατά την εκκίνηση</string>
+    <string name="pref_load_on_startup_subtitle">Φορτώνει το μοντέλο ομιλίας στο παρασκήνιο μετά την εκκίνηση της συσκευής, μετά από ενημέρωση της εφαρμογής και μετά από αντίγραφο ασφαλείας, ώστε η υπαγόρευση να είναι αμέσως έτοιμη. Απαιτεί την επιλογή «Διατήρηση φορτωμένου μοντέλου».</string>
     <string name="pref_diagnostics_title">Διαγνωστικά ροής επεξεργασίας</string>
     <string name="pref_diagnostics_subtitle">Εμφανίζει στο πληκτρολόγιο μια ένδειξη σε πραγματικό χρόνο με μετρητές για περικοπές παραθύρου, ανακτήσεις στοίχισης και απορριφθέντα κενά βήματα. Χρήσιμο για τη διάγνωση προβλημάτων της ροής επεξεργασίας. Είναι κρυφή από προεπιλογή.</string>
     <string name="replacements_description">Αντικαθιστά λέξεις ή φράσεις στις μεταγραφές σας, π.χ. ένα όνομα που το μοντέλο γράφει συνεχώς λάθος. Ταιριάζει μόνο ολόκληρες λέξεις και αγνοεί κεφαλαία και πεζά. Εφαρμόζεται ως μέρος της μετεπεξεργασίας της μεταγραφής.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
     <string name="replacements_import_empty">Δεν βρέθηκαν αντικαταστάσεις στο αρχείο.</string>
     <string name="replacements_export_failed">Δεν ήταν δυνατή η εγγραφή του αρχείου.</string>
+    <string name="settings_import">Εισαγωγή ρυθμίσεων</string>
+    <string name="settings_export">Εξαγωγή ρυθμίσεων</string>
+    <string name="settings_imported">Οι ρυθμίσεις εισήχθησαν</string>
+    <string name="settings_exported">Οι ρυθμίσεις εξήχθησαν</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Μοντέλα αναγνώρισης ομιλίας</string>

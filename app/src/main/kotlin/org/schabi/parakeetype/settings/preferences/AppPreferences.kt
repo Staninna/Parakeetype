@@ -8,7 +8,10 @@ import org.schabi.parakeetype.inference.TextReplacement
 import org.schabi.parakeetype.inference.TextReplacements
 import org.schabi.parakeetype.settings.model.ModelId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONException
+import org.json.JSONObject
 
 // Single DataStore instance per process - the delegate ensures this.
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "parakeetype_prefs")
@@ -155,21 +158,6 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { prefs -> prefs[keySelectedModelId] = modelId.name }
     }
 
-    private val keyWhisperLanguage = stringPreferencesKey("whisper_language")
-
-    /**
-     * BCP-47 language tag for Whisper decoding, or `"auto"` for automatic detection.
-     * Supported values: `"auto"`, `"en"`, `"de"`, `"nl"`.
-     * Defaults to `"auto"`.
-     */
-    val whisperLanguage: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[keyWhisperLanguage] ?: "auto"
-    }
-
-    suspend fun setWhisperLanguage(tag: String) {
-        context.dataStore.edit { prefs -> prefs[keyWhisperLanguage] = tag }
-    }
-
     private val keyPostprocessingEnabled = booleanPreferencesKey("postprocessing_enabled")
 
     /**
@@ -263,6 +251,22 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { prefs -> prefs[keyKeepModelLoaded] = enabled }
     }
 
+    private val keyLoadModelOnStartup = booleanPreferencesKey("load_model_on_startup")
+
+    /**
+     * When `true` (and [keepModelLoaded] is on), [org.schabi.parakeetype.inference.ModelAutostartReceiver]
+     * starts the keep-loaded service — and so loads the model — after the device booted, after
+     * an app update and after a backup / restore killed the process, instead of waiting for
+     * the keyboard or the app to be opened. Opt-out; defaults to `true`.
+     */
+    val loadModelOnStartup: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[keyLoadModelOnStartup] ?: true
+    }
+
+    suspend fun setLoadModelOnStartup(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[keyLoadModelOnStartup] = enabled }
+    }
+
     private val keyPreferredMicId = intPreferencesKey("preferred_mic_id")
 
     /**
@@ -298,6 +302,84 @@ class AppPreferences(private val context: Context) {
             if (rules.isEmpty()) prefs.remove(keyTextReplacements)
             else prefs[keyTextReplacements] = TextReplacements.encode(rules)
         }
+    }
+
+    /**
+     * All settings in [exportedBooleans] and [exportedStrings] as a JSON object for the
+     * settings export: `{"parakeetype_settings": 1, "settings": {"key": value, ...}}`.
+     * Settings left at their default aren't stored and so aren't written. The word
+     * replacements are a nested object, phrase → replacement, in table order.
+     */
+    suspend fun exportSettings(): String {
+        val prefs = context.dataStore.data.first()
+        val settings = JSONObject()
+        for (key in exportedBooleans + exportedStrings) {
+            prefs[key]?.let { settings.put(key.name, it) }
+        }
+        prefs[keyTextReplacements]?.let { encoded ->
+            val table = JSONObject()
+            for (rule in TextReplacements.decode(encoded)) {
+                if (!table.has(rule.from)) table.put(rule.from, rule.to)
+            }
+            settings.put(keyTextReplacements.name, table)
+        }
+        return JSONObject()
+            .put(SETTINGS_MARKER, SETTINGS_VERSION)
+            .put(SETTINGS_KEY, settings)
+            .toString(2)
+    }
+
+    /**
+     * Restores a JSON text written by [exportSettings]: every exported setting takes the
+     * file's value, or its default when the file doesn't contain it or has a value of the
+     * wrong type. Returns `false` (and changes nothing) when [text] is not a settings export.
+     */
+    suspend fun importSettings(text: String): Boolean {
+        val settings = try {
+            val root = JSONObject(text)
+            if (!root.has(SETTINGS_MARKER)) return false
+            root.getJSONObject(SETTINGS_KEY)
+        } catch (e: JSONException) {
+            return false
+        }
+        context.dataStore.edit { prefs ->
+            for (key in exportedBooleans) {
+                val value = settings.opt(key.name) as? Boolean
+                if (value == null) prefs.remove(key) else prefs[key] = value
+            }
+            for (key in exportedStrings) {
+                val value = settings.opt(key.name) as? String
+                if (value == null) prefs.remove(key) else prefs[key] = value
+            }
+            val table = settings.optJSONObject(keyTextReplacements.name)
+            val rules = table?.keys()?.asSequence()
+                ?.mapNotNull { from -> (table.opt(from) as? String)?.let { TextReplacement(from, it) } }
+                ?.toList()
+                .orEmpty()
+            if (rules.isEmpty()) prefs.remove(keyTextReplacements)
+            else prefs[keyTextReplacements] = TextReplacements.encode(rules)
+        }
+        return true
+    }
+
+    /**
+     * The settings [exportSettings] writes besides the word replacements: all but
+     * [preferredMicId], which names a microphone of this device. Add new settings here.
+     */
+    private val exportedBooleans = listOf(
+        keyInstantMode, keyLeftHandedMode, keyRawMicCapture, keyVadEnabled,
+        keyPostprocessingEnabled, keyShowPipelineDiagnostics, keyFormatNumbersAsDigits,
+        keyKeepModelLoaded,
+    )
+    private val exportedStrings = listOf(
+        keyTriggerMode, keyDeleteButtonMode, keyKeyboardPositionPortrait,
+        keyKeyboardPositionLandscape, keySelectedModelId, keyForcedLanguage,
+    )
+
+    private companion object {
+        const val SETTINGS_MARKER = "parakeetype_settings"
+        const val SETTINGS_VERSION = 1
+        const val SETTINGS_KEY = "settings"
     }
 
 }

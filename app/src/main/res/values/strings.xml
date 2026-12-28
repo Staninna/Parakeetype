@@ -33,6 +33,8 @@
     <string name="cd_action_go">Go</string>
     <string name="cd_action_next">Next</string>
     <string name="cd_action_enter">Enter</string>
+    <string name="cd_action_send">Send</string>
+    <string name="cd_action_done">Done</string>
     <string name="cd_active_model">Active model</string>
     <string name="cd_delete_model">Delete model</string>
     <string name="cd_delete_replacement">Delete replacement</string>
@@ -109,6 +111,8 @@
         dictation is ready instantly when you switch back instead of reloading the model. Runs a foreground service with
         a persistent notification and keeps about 700 MB of RAM in use.
     </string>
+    <string name="pref_load_on_startup_title">Load Model on Startup</string>
+    <string name="pref_load_on_startup_subtitle">Loads the speech model in the background after the device starts, after an app update and after a backup, so dictation is ready right away. Requires Keep Model Loaded.</string>
     <string name="pref_diagnostics_title">Pipeline Diagnostics</string>
     <string name="pref_diagnostics_subtitle">Shows a live badge on the keyboard with counters for window trims,
         alignment recoveries, and discarded blank strides. Useful for diagnosing pipeline issues; off by default.
@@ -132,6 +136,10 @@
     <string name="replacements_import_failed">Could not read the file.</string>
     <string name="replacements_import_empty">No replacements found in the file.</string>
     <string name="replacements_export_failed">Could not write the file.</string>
+    <string name="settings_import">Import settings</string>
+    <string name="settings_export">Export settings</string>
+    <string name="settings_imported">Settings imported</string>
+    <string name="settings_exported">Settings exported</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Speech Recognition Models</string>

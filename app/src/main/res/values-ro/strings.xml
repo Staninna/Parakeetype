@@ -34,6 +34,8 @@
     <string name="cd_action_go">Accesați</string>
     <string name="cd_action_next">Înainte</string>
     <string name="cd_action_enter">Enter</string>
+    <string name="cd_action_send">Trimite</string>
+    <string name="cd_action_done">Gata</string>
     <string name="cd_active_model">Model activ</string>
     <string name="cd_delete_model">Ștergeți modelul</string>
     <string name="cd_delete_replacement">Ștergeți înlocuirea</string>
@@ -98,6 +100,8 @@
     <string name="pref_postprocessing_subtitle">Elimină cuvintele de umplutură (ă, îm, hmm), comprimă bâlbâielile și curăță frazele repetate pe care modelul le halucinează uneori. Dezactivați pentru a primi exact rezultatul brut al modelului – util pentru a afla dacă curățarea este responsabilă pentru cuvinte omise sau modificate.</string>
     <string name="pref_keep_loaded_title">Păstrați modelul încărcat</string>
     <string name="pref_keep_loaded_subtitle">Păstrează modelul vocal în memorie cât timp folosiți altă tastatură, astfel încât dictarea este gata imediat când reveniți, fără a reîncărca modelul. Rulează un serviciu în prim-plan cu o notificare permanentă și ocupă aproximativ 700 MB de RAM.</string>
+    <string name="pref_load_on_startup_title">Încarcă modelul la pornire</string>
+    <string name="pref_load_on_startup_subtitle">Încarcă modelul vocal în fundal după pornirea dispozitivului, după o actualizare a aplicației și după o copie de rezervă, astfel încât dictarea să fie gata imediat. Necesită „Păstrați modelul încărcat”.</string>
     <string name="pref_diagnostics_title">Diagnosticarea pipeline-ului</string>
     <string name="pref_diagnostics_subtitle">Afișează pe tastatură o insignă în timp real cu contoare pentru tăierile ferestrei, recuperările de aliniere și pașii goi eliminați. Util pentru diagnosticarea problemelor pipeline-ului; ascunsă în mod prestabilit.</string>
     <string name="replacements_description">Înlocuiește cuvinte sau expresii în transcrieri, de ex. un nume pe care modelul îl scrie mereu greșit. Se potrivesc doar cuvinte întregi, fără a ține cont de majuscule și minuscule. Se aplică în cadrul post-procesării transcrierii.</string>
@@ -119,6 +123,10 @@
     <string name="replacements_import_failed">Fișierul nu a putut fi citit.</string>
     <string name="replacements_import_empty">Nu s-au găsit înlocuiri în fișier.</string>
     <string name="replacements_export_failed">Fișierul nu a putut fi scris.</string>
+    <string name="settings_import">Importați setările</string>
+    <string name="settings_export">Exportați setările</string>
+    <string name="settings_imported">Setări importate</string>
+    <string name="settings_exported">Setări exportate</string>
 
     <!-- Model screen -->
     <string name="model_screen_title">Modele de recunoaștere vocală</string>

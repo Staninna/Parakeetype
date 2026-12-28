@@ -1277,12 +1277,6 @@ class InferenceRepository(
     val speechEngine: SpeechEngine get() = engine
 
     /**
-     * Forwards a language constraint set to the underlying engine.
-     * No-op for engines that do not support language selection (Parakeet, Voxtral).
-     */
-    fun setLanguageConstraints(tags: List<String>) = engine.setLanguageConstraints(tags)
-
-    /**
      * Applies grammar correction to [result] if it is a [TranscriptResult.Final].
      *
      * Correction is intentionally skipped for [TranscriptResult.Partial] results — applying
@@ -1727,7 +1721,7 @@ class InferenceRepository(
 
     /**
      * Legacy whole-window re-transcription path. Used when the configured engine is not a
-     * [ParakeetEngine] (the Whisper/Voxtral engines, or test fakes). The Parakeet path
+     * [ParakeetEngine] (the Voxtral engine, or test fakes). The Parakeet path
      * ([transcribe]) uses chunked TDT with decoder-state carry-over; this path re-transcribes
      * the rolling window each stride and trims on a stable prefix.
      */
@@ -2077,7 +2071,7 @@ class InferenceRepository(
                     // Safety valve: after COLD_STRIDE_MAX_SUPPRESSED consecutive suppressed
                     // cold strides we give up suppressing so a genuine low-energy whisper
                     // or noisy environment doesn't permanently block output.
-                    val partialConfidence = (cleaned as? TranscriptResult.Partial)?.confidence ?: 1.0f
+                    val partialConfidence = cleaned.confidence
                     val isColdStrideSuppressed = !hasCommittedAnyPartial &&
                             coldStridesSuppressed < COLD_STRIDE_MAX_SUPPRESSED &&
                             partialConfidence < COLD_STRIDE_CONFIDENCE_THRESHOLD
