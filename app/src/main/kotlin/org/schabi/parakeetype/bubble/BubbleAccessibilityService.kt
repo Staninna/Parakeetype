@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -35,7 +36,6 @@ import org.schabi.parakeetype.recognition.RecognitionOptions
 import org.schabi.parakeetype.recognition.RecognitionSession
 import org.schabi.parakeetype.settings.SettingsActivity
 import org.schabi.parakeetype.settings.preferences.AppPreferences
-import org.schabi.parakeetype.ui.theme.ParakeetypeKeyboardTheme
 
 private const val TAG = "BubbleService"
 
@@ -60,14 +60,17 @@ private const val SETTLE_DELAY_MS = 450L
  */
 private const val HIDE_CONFIRM_MS = 300L
 
+/** How long the tick stays before the bubble is the button again. */
+private const val DONE_SHOWN_MS = 900L
+
 /**
  * Shows a floating microphone bubble on focused text fields while another keyboard is in use,
  * so dictation works without switching to the Parakeetype keyboard.
  *
  * [FieldFinder] decides where the bubble belongs, [BubbleWindow] draws and places it. Tapping
  * it starts a segmented [RecognitionSession] (the same pipeline and loaded model as the
- * keyboard and the system recognizer) and turns it into a recording pill with a live waveform,
- * cancel and done. A [DictationWriter] types each finished utterance into the
+ * keyboard and the system recognizer) and turns it into a recorder with a cross, a line that
+ * moves with the voice, and stop. A [DictationWriter] types each finished utterance into the
  * field that was focused when dictation started, and the cross takes them all back. Nothing
  * leaves the device.
  */
@@ -98,6 +101,8 @@ class BubbleAccessibilityService : AccessibilityService() {
     /** Held while a sentence goes into the field or out of it, so they do so one by one. */
     private val writing = Mutex()
 
+    private val doneRunnable = Runnable { if (ui.phase == BubblePhase.Done) ui.phase = BubblePhase.Idle }
+
     private var keepModelLoaded = true
 
     override fun onServiceConnected() {
@@ -106,16 +111,7 @@ class BubbleAccessibilityService : AccessibilityService() {
         clipboard = TranscriptClipboard(this)
         inference = InferenceConnection(this)
         mediaPause = MediaPause(this)
-        window = BubbleWindow(this, ui) {
-            ParakeetypeKeyboardTheme {
-                BubbleContent(
-                    state = ui,
-                    onStart = ::startDictation,
-                    onFinish = ::finishDictation,
-                    onCancel = ::takeBackDictation,
-                )
-            }
-        }
+        window = BubbleWindow(this, ui) { BubbleTheme { BubbleContent(ui, Actions()) } }
         scope.launch {
             AppPreferences(applicationContext).keepModelLoaded.collect {
                 keepModelLoaded = it
@@ -254,8 +250,10 @@ class BubbleAccessibilityService : AccessibilityService() {
         if (keepModelLoaded) InferenceService.startKeepLoaded(this)
 
         window.view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        handler.removeCallbacks(doneRunnable)
         ui.resetLevels()
         ui.modelLoading = false
+        window.widen()
         ui.phase = BubblePhase.Listening
         // Long dictations must not be cut off by the screen timeout locking the phone.
         window.view.keepScreenOn = true
@@ -282,7 +280,7 @@ class BubbleAccessibilityService : AccessibilityService() {
     private fun cancelDictation() {
         window.view.performHapticFeedback(HapticFeedbackConstants.REJECT)
         session?.cancel()
-        endSession()
+        endSession(done = false)
     }
 
     /** The cross: takes everything this dictation wrote out of the field again. */
@@ -298,21 +296,22 @@ class BubbleAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun endSession() {
+    private fun endSession(done: Boolean) {
         window.view.keepScreenOn = false
         mediaPause.resume()
         session = null
         dictation = null
-        ui.phase = BubblePhase.Idle
+        ui.phase = if (done) BubblePhase.Done else BubblePhase.Idle
+        if (done) handler.postDelayed(doneRunnable, DONE_SHOWN_MS)
         ui.modelLoading = false
         updateBubble()
     }
 
-    /** Ends the session once every sentence is in the field. */
+    /** Ends the session once every sentence is in the field, with a tick if there is any. */
     private fun endSessionWhenWritten() {
         val ending = dictation
         scope.launch {
-            writing.withLock { if (dictation === ending) endSession() }
+            writing.withLock { if (dictation === ending) endSession(done = ending?.writer?.hasWritten == true) }
         }
     }
 
@@ -335,7 +334,7 @@ class BubbleAccessibilityService : AccessibilityService() {
         clipboard.copy(into.leftOver.joinToString(" "))
         if (dictation === into) {
             session?.cancel()
-            endSession()
+            endSession(done = false)
         }
     }
 
@@ -377,6 +376,17 @@ class BubbleAccessibilityService : AccessibilityService() {
         }
     }
 
+    private inner class Actions : BubbleActions {
+        override fun onStart() = startDictation()
+        override fun onFinish() = finishDictation()
+        override fun onCancel() = takeBackDictation()
+        override fun onOutline(path: Path) = window.setOutline(path)
+        override fun onButtonAtRest() {
+            if (session == null) window.narrow()
+        }
+        override fun onHidden() = window.onHidden()
+    }
+
     private inner class Listener : RecognitionSession.Listener {
         override fun onModelLoading(loading: Boolean) {
             ui.modelLoading = loading
@@ -413,7 +423,7 @@ class BubbleAccessibilityService : AccessibilityService() {
                 error == SpeechRecognizer.ERROR_AUDIO -> toast(R.string.voice_input_error_audio)
                 else -> toast(R.string.voice_input_error_generic)
             }
-            endSession()
+            endSession(done = false)
         }
     }
 
